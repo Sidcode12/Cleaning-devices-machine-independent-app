@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Secure Wipe Tool</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    button { margin: 5px; padding: 10px; }
+    .drive, .folder { border: 1px solid #ccc; padding: 10px; margin: 10px; }
+  </style>
+</head>
+<body>
+  <h1>Secure Wipe Tool</h1>
+
+  <h2>Drives</h2>
+  <button onclick="fetchDrives()">Refresh Drive List</button>
+  <div id="drives"></div>
+
+  <h2>Folder Wipe</h2>
+  <input type="text" id="folderPath" placeholder="Enter folder path">
+  <button onclick="wipeFolder()">Wipe Folder</button>
+
+  <pre id="output"></pre>
+
+  <script>
+    async function fetchDrives() {
+      const res = await fetch("/get-drives");
+      const drives = await res.json();
+      const container = document.getElementById("drives");
+      container.innerHTML = "";
+      drives.forEach(d => {
+        const div = document.createElement("div");
+        div.className = "drive";
+        div.innerHTML = `
+          <strong>${d.name}</strong> (${d.size})<br>
+          <button onclick="wipeDrive('${d.name}')">Basic Wipe</button>
+          <button onclick="secureErase('${d.name}')">ATA Secure Erase</button>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    async function wipeDrive(drive) {
+      const res = await fetch("/wipe-drive", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({drive})
+      });
+      const result = await res.json();
+      document.getElementById("output").innerText = JSON.stringify(result, null, 2);
+    }
+
+    async function secureErase(drive) {
+      const res = await fetch("/secure-erase", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({drive})
+      });
+      const result = await res.json();
+      document.getElementById("output").innerText = JSON.stringify(result, null, 2);
+    }
+
+    async function wipeFolder() {
+      const folder = document.getElementById("folderPath").value;
+      const res = await fetch("/wipe-folder", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({folder})
+      });
+      const result = await res.json();
+      document.getElementById("output").innerText = JSON.stringify(result, null, 2);
+    }
+
+    fetchDrives();
+  </script>
+</body>
+</html>
