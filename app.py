@@ -3,7 +3,7 @@ import os
 import json
 import threading
 import subprocess
-from flask import Flask, render_template, jsonify, send_file
+from flask import Flask, render_template, jsonify, send_file, url_for
 from sanitize_core import NISTSanitizer   # keep your class in sanitize_core.py
 
 app = Flask(__name__)
@@ -12,7 +12,6 @@ jobs = {}  # session_id -> sanitizer object
 def list_drives():
     """Return all block devices with details"""
     try:
-        # Use lsblk to get all block devices, including partitions, loops, etc.
         result = subprocess.run(
             ["lsblk", "-J", "-o", "NAME,SIZE,MODEL,SERIAL,TYPE,MOUNTPOINT"],
             capture_output=True, text=True, check=True
@@ -30,7 +29,7 @@ def list_drives():
                 "mountpoint": dev.get("mountpoint", "")
             })
 
-            # Also include children (partitions, LVMs, etc.)
+            # Include partitions or child devices
             for child in dev.get("children", []):
                 devices.append({
                     "name": f"/dev/{child['name']}",
@@ -70,21 +69,39 @@ def status(session_id):
     sanitizer = jobs.get(session_id)
     if not sanitizer:
         return jsonify({"error": "Invalid session"}), 404
-    return jsonify(sanitizer.audit_data)
+
+    status_data = dict(sanitizer.audit_data)  # copy so we don't mutate live data
+    status_data["certificate_url"] = url_for("certificate", session_id=session_id, _external=True)
+    status_data["audit_url"] = url_for("audit", session_id=session_id, _external=True)
+
+    return jsonify(status_data)
 
 @app.route("/certificate/<session_id>")
 def certificate(session_id):
     sanitizer = jobs.get(session_id)
     if not sanitizer:
         return "Not found", 404
-    return send_file(sanitizer.cert_file, as_attachment=True)
+
+    return send_file(
+        sanitizer.cert_file,
+        as_attachment=True,
+        download_name=f"CERT-{session_id}.json",
+        mimetype="application/json"
+    )
 
 @app.route("/audit/<session_id>")
 def audit(session_id):
     sanitizer = jobs.get(session_id)
     if not sanitizer:
         return "Not found", 404
-    return send_file(sanitizer.json_file, as_attachment=True)
+
+    return send_file(
+        sanitizer.json_file,
+        as_attachment=True,
+        download_name=f"AUDIT-{session_id}.json",
+        mimetype="application/json"
+    )
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)
+
