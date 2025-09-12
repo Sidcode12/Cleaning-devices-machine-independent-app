@@ -1,89 +1,90 @@
-from flask import Flask, render_template_string, request, redirect, url_for, flash
+#!/usr/bin/env python3
+import os
+import json
+import threading
 import subprocess
+from flask import Flask, render_template, jsonify, send_file
+from sanitize_core import NISTSanitizer   # keep your class in sanitize_core.py
 
 app = Flask(__name__)
-app.secret_key = "supersecretkey"  # needed for flash messages
-
-# HTML template
-TEMPLATE = """
-<!doctype html>
-<title>USB Crypto Erase</title>
-<h2>Select a Drive to Encrypt, Erase Keys, and Quick Format</h2>
-<form method="POST">
-  <label for="drive">Choose a drive:</label>
-  <select name="drive" id="drive">
-    {% for dev in drives %}
-      <option value="{{ dev }}">{{ dev }}</option>
-    {% endfor %}
-  </select>
-  <button type="submit">Erase & Format</button>
-</form>
-{% with messages = get_flashed_messages() %}
-  {% if messages %}
-    <ul>
-    {% for msg in messages %}
-      <li>{{ msg }}</li>
-    {% endfor %}
-    </ul>
-  {% endif %}
-{% endwith %}
-"""
+jobs = {}  # session_id -> sanitizer object
 
 def list_drives():
-    """List available block devices (ignoring loop & rom)."""
-    result = subprocess.run(
-        ["lsblk", "-ndo", "NAME,TYPE"],
-        stdout=subprocess.PIPE,
-        text=True
-    )
-    drives = []
-    for line in result.stdout.splitlines():
-        name, devtype = line.split()
-        if devtype == "disk":
-            drives.append(f"/dev/{name}")
-    return drives
+    """Return all block devices with details"""
+    try:
+        # Use lsblk to get all block devices, including partitions, loops, etc.
+        result = subprocess.run(
+            ["lsblk", "-J", "-o", "NAME,SIZE,MODEL,SERIAL,TYPE,MOUNTPOINT"],
+            capture_output=True, text=True, check=True
+        )
+        data = json.loads(result.stdout)
+        devices = []
 
-@app.route("/", methods=["GET", "POST"])
+        for dev in data.get("blockdevices", []):
+            devices.append({
+                "name": f"/dev/{dev['name']}",
+                "size": dev.get("size", "UNKNOWN"),
+                "model": dev.get("model", "UNKNOWN"),
+                "serial": dev.get("serial", "UNKNOWN"),
+                "type": dev.get("type", "UNKNOWN"),
+                "mountpoint": dev.get("mountpoint", "")
+            })
+
+            # Also include children (partitions, LVMs, etc.)
+            for child in dev.get("children", []):
+                devices.append({
+                    "name": f"/dev/{child['name']}",
+                    "size": child.get("size", "UNKNOWN"),
+                    "model": child.get("model", dev.get("model", "UNKNOWN")),
+                    "serial": child.get("serial", dev.get("serial", "UNKNOWN")),
+                    "type": child.get("type", "UNKNOWN"),
+                    "mountpoint": child.get("mountpoint", "")
+                })
+
+        return devices
+    except Exception as e:
+        return [{"error": str(e)}]
+
+@app.route("/")
 def index():
-    if request.method == "POST":
-        drive = request.form.get("drive")
-        if not drive:
-            flash("No drive selected")
-            return redirect(url_for("index"))
+    return render_template("index.html")
 
-        try:
-            # Run luksFormat with YES + passphrase 1234
-            subprocess.run(
-                f"echo YES | cryptsetup luksFormat --type luks2 {drive} --batch-mode --key-file=-",
-                input="1234\n", text=True, shell=True, check=True
-            )
+@app.route("/drives")
+def drives():
+    return jsonify(list_drives())
 
-            # Erase headers (crypto erase) with auto-confirm
-            subprocess.run(
-                f"echo YES | cryptsetup luksErase {drive}",
-                shell=True,
-                check=True
-            )
+@app.route("/start/<path:device>", methods=["POST"])
+def start(device):
+    if not device.startswith("/dev/"):
+        device = "/" + device.lstrip("/")   # normalize
+    sanitizer = NISTSanitizer(device, asset_tag="AUTO", data_classification="INTERNAL")
+    jobs[sanitizer.session_id] = sanitizer
 
-            # Quick format (FAT32 so Windows can read it)
-            subprocess.run(
-                ["mkfs.vfat", "-F", "32", drive],
-                check=True
-            )
+    thread = threading.Thread(target=sanitizer.run_full_sanitization, daemon=True)
+    thread.start()
 
-            # Eject drive
-            subprocess.run(
-                ["udisksctl", "power-off", "-b", drive],
-                check=True
-            )
+    return jsonify({"session_id": sanitizer.session_id})
 
-            flash(f"Drive {drive} encrypted, keys erased, quick formatted (FAT32), and ejected.")
-        except subprocess.CalledProcessError as e:
-            flash(f"Error processing {drive}: {e}")
+@app.route("/status/<session_id>")
+def status(session_id):
+    sanitizer = jobs.get(session_id)
+    if not sanitizer:
+        return jsonify({"error": "Invalid session"}), 404
+    return jsonify(sanitizer.audit_data)
 
-        return redirect(url_for("index"))
+@app.route("/certificate/<session_id>")
+def certificate(session_id):
+    sanitizer = jobs.get(session_id)
+    if not sanitizer:
+        return "Not found", 404
+    return send_file(sanitizer.cert_file, as_attachment=True)
 
-    return render_template_string(TEMPLATE, drives=list_drives())
+@app.route("/audit/<session_id>")
+def audit(session_id):
+    sanitizer = jobs.get(session_id)
+    if not sanitizer:
+        return "Not found", 404
+    return send_file(sanitizer.json_file, as_attachment=True)
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)
