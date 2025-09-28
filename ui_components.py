@@ -306,116 +306,92 @@ class WipeApp(QWidget):
     def _apply_global_styles(self):
         # Modern, consistent visual theme. Buttons are centralized by objectName so code doesn't need inline styles.
         self.setStyleSheet("""
-            /* App background and base text */
-            QWidget { background: #071025; font-family: "Segoe UI", Arial, sans-serif; color: #e6eef8; }
-           
-            /* Generic card */
-            QFrame#card {
-                background: qlineargradient(x1:0,y1:0,x2:0,y2:1, stop:0 #0b2236, stop:1 #071025);
-                border-radius: 10px;
-                border: 1px solid rgba(255,255,255,0.04);
-            }
+    QWidget {
+        background: #0a1628;
+        font-family: "Segoe UI", Arial, sans-serif;
+        color: #e6eef8;
+    }
 
-            /* Certificate card specifically */
-            QFrame#certCard, QFrame[objectName="card"] {
-                background: #071025;
-                border-radius: 10px;
-                border: 1px solid rgba(255,255,255,0.04);
-                padding: 12px;
-            }
+    /* Cards */
+    QFrame#card, QFrame#certCard {
+        background: qlineargradient(x1:0,y1:0, x2:0,y2:1,
+                    stop:0 #132338, stop:1 #0c192d);
+        border-radius: 12px;
+        border: 1px solid rgba(255,255,255,0.05);
+        padding: 16px;
+        box-shadow: 0px 4px 18px rgba(0,0,0,0.25);
+    }
 
-            /* Labels */
-            QLabel { color: #dbe9f7; }
-            QLabel[role="muted"] { color: #9fb0c8; font-size: 12px; }
+    /* Nav buttons */
+    QPushButton#navBtn {
+        background: transparent;
+        color: #9fb0c8;
+        padding: 8px 16px;
+        border-radius: 18px;
+        font-weight: 600;
+        transition: 200ms;
+    }
+    QPushButton#navBtn:hover {
+        background: rgba(14,165,233,0.08);
+        color: #e6eef8;
+    }
+    QPushButton#navBtn[active="true"] {
+        color: white;
+        background: qlineargradient(x1:0,y1:0,x2:0,y2:1,
+                    stop:0 #0ea5e9, stop:1 #0284c7);
+        box-shadow: 0px 3px 10px rgba(14,165,233,0.3);
+    }
 
-            /* Inputs */
-            QLineEdit#searchInput {
-                background: #0b2a44;
-                border: 1px solid #133a56;
-                border-radius: 8px;
-                padding: 6px 10px;
-                color: #e6eef8;
-            }
-            QLineEdit, QComboBox {
-                background: #071a2d;
-                border: 1px solid #133a56;
-                border-radius: 8px;
-                padding-left: 8px;
-                padding-right: 8px;
-                color: #e6eef8;
-                min-height: 34px;
-            }
+    /* Primary button */
+    QPushButton#primaryBtn {
+        background: qlineargradient(x1:0,y1:0,x2:0,y2:1,
+                    stop:0 #38bdf8, stop:1 #0284c7);
+        border-radius: 10px;
+        font-weight: bold;
+        padding: 10px 18px;
+        color: white;
+    }
+    QPushButton#primaryBtn:hover {
+        background: qlineargradient(x1:0,y1:0,x2:0,y2:1,
+                    stop:0 #60dbff, stop:1 #06b6d4);
+    }
 
-            /* Nav buttons */
-            QPushButton#navBtn {
-                background: transparent;
-                color: #9fb0c8;
-                padding: 6px 12px;
-                border-radius: 8px;
-                border: none;
-                font-weight: 600;
-            }
-            QPushButton#navBtn[active="true"] {
-                color: #e6eef8;
-                background: rgba(14,165,233,0.12);
-            }
+    /* Inputs */
+    QLineEdit, QComboBox {
+        background: #112034;
+        border: 1px solid #1e3a5f;
+        border-radius: 10px;
+        padding: 8px 12px;
+        font-size: 14px;
+        color: #e6eef8;
+    }
+    QLineEdit:focus, QComboBox:focus {
+        border: 1px solid #0ea5e9;
+        box-shadow: 0px 0px 6px rgba(14,165,233,0.4);
+    }
 
-            /* Primary button (blue) */
-            QPushButton#primaryBtn {
-                background: qlineargradient(x1:0,y1:0,x2:0,y2:1, stop:0 #0ea5e9, stop:1 #0284c7);
-                color: white;
-                border-radius: 8px;
-                padding: 8px 14px;
-                font-weight: 700;
-                min-height: 36px;
-            }
+    /* Progress bar */
+    QProgressBar {
+        background: #112034;
+        border-radius: 10px;
+        border: 1px solid #133a56;
+        height: 18px;
+        text-align: center;
+        color: white;
+        font-weight: bold;
+    }
+    QProgressBar::chunk {
+        border-radius: 10px;
+        background: qlineargradient(x1:0,y1:0, x2:1,y2:0,
+                    stop:0 #0ea5e9, stop:1 #38bdf8);
+    }
 
-            /* Success button (green) */
-            QPushButton#successBtn {
-                background: qlineargradient(x1:0,y1:0,x2:0,y2:1, stop:0 #10b981, stop:1 #059669);
-                color: white;
-                border-radius: 8px;
-                padding: 8px 14px;
-                font-weight: 700;
-                min-height: 36px;
-            }
-
-            /* Danger button (red) */
-            QPushButton#dangerBtn {
-                background: qlineargradient(x1:0,y1:0,x2:0,y2:1, stop:0 #ff6b6b, stop:1 #f43f5e);
-                color: white;
-                border-radius: 8px;
-                padding: 8px 14px;
-                font-weight: 700;
-                min-height: 36px;
-            }
-
-            /* Ghost / subtle button */
-            QPushButton#ghostBtn {
-                background: transparent;
-                border: 1px solid rgba(255,255,255,0.04);
-                color: #cfe6fb;
-                border-radius: 8px;
-                padding: 6px 12px;
-                min-height: 36px;
-            }
-
-            /* Download specialized button */
-            QPushButton#downloadBtn {
-                background: qlineargradient(x1:0,y1:0,x2:0,y2:1, stop:0 #2563eb, stop:1 #1d4ed8);
-                color: white;
-                border-radius: 8px;
-                padding: 6px 12px;
-                min-height: 34px;
-            }
-
-            /* Progress bar */
-            QProgressBar { background: #072033; border-radius: 8px; height: 14px; border: 1px solid #133a56; }
-            QProgressBar::chunk { border-radius: 8px; background-color: #0ea5e9; }
-
-            /* Scroll area tweaks */
-            QScrollArea { border: none; }
-        """)
+    /* Certificate cards hover */
+    QFrame#certCard:hover {
+        background: #15263f;
+        border: 1px solid #2563eb;
+    }
+""")
         p = self.palette()
         p.setColor(QPalette.Window, QColor("#071025"))
         self.setPalette(p)
