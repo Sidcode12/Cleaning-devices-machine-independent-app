@@ -1,3 +1,156 @@
+// "use client"
+
+// import type React from "react"
+
+// import { useState, useEffect } from "react"
+// import { useRouter } from "next/navigation"
+// import Link from "next/link"
+// import { Button } from "@/components/ui/button"
+// import { Input } from "@/components/ui/input"
+// import { Label } from "@/components/ui/label"
+// import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+// import { Alert, AlertDescription } from "@/components/ui/alert"
+// import { Shield, Eye, EyeOff } from "lucide-react"
+// import { login, getProfile } from "@/lib/auth"
+
+// export default function LoginPage() {
+//   const [email, setEmail] = useState("")
+//   const [password, setPassword] = useState("")
+//   const [showPassword, setShowPassword] = useState(false)
+//   const [loading, setLoading] = useState(false) 
+//   const [error, setError] = useState("")
+//   const router = useRouter()
+
+//   useEffect(() => {
+//     const checkAuth = async () => {
+//       const user = await getProfile()
+//       if (user) {
+//         router.push("/")
+//       }
+//     }
+//     checkAuth()
+//   }, [router])
+
+//   const handleSubmit = async (e: React.FormEvent) => {
+//     e.preventDefault()
+//     setLoading(true)
+//     setError("")
+
+//     const result = await login(email, password)
+
+//     if (result.success) {
+//       router.push("/")
+//     } else {
+//       setError(result.message || "Login failed")
+//     }
+
+//     setLoading(false)
+//   }
+
+//   return (
+//     <div className="min-h-screen bg-background flex items-center justify-center p-4">
+//       <div className="w-full max-w-md">
+//         {/* Logo */}
+//         <div className="flex items-center justify-center mb-8">
+//           <Shield className="h-12 w-12 text-accent" />
+//           <span className="ml-3 text-2xl font-bold text-foreground">SecureDrive</span>
+//         </div>
+
+//         <Card className="bg-card border-border">
+//           <CardHeader className="space-y-1">
+//             <CardTitle className="text-2xl font-bold text-center text-foreground">Welcome Back</CardTitle>
+//             <CardDescription className="text-center text-muted-foreground">
+//               Sign in to your secure drive management account
+//             </CardDescription>
+//           </CardHeader>
+//           <CardContent>
+//             <form onSubmit={handleSubmit} className="space-y-4">
+//               {error && (
+//                 <Alert className="border-destructive bg-destructive/10">
+//                   <AlertDescription className="text-destructive">{error}</AlertDescription>
+//                 </Alert>
+//               )}
+
+//               <div className="space-y-2">
+//                 <Label htmlFor="email" className="text-foreground">
+//                   Email
+//                 </Label>
+//                 <Input
+//                   id="email"
+//                   type="email"
+//                   placeholder="Enter your email"
+//                   value={email}
+//                   onChange={(e) => setEmail(e.target.value)}
+//                   required
+//                   className="bg-input border-border text-foreground placeholder:text-muted-foreground focus:ring-accent focus:border-accent"
+//                 />
+//               </div>
+
+//               <div className="space-y-2">
+//                 <Label htmlFor="password" className="text-foreground">
+//                   Password
+//                 </Label>
+//                 <div className="relative">
+//                   <Input
+//                     id="password"
+//                     type={showPassword ? "text" : "password"}
+//                     placeholder="Enter your password"
+//                     value={password}
+//                     onChange={(e) => setPassword(e.target.value)}
+//                     required
+//                     className="bg-input border-border text-foreground placeholder:text-muted-foreground focus:ring-accent focus:border-accent pr-10"
+//                   />
+//                   <Button
+//                     type="button"
+//                     variant="ghost"
+//                     size="sm"
+//                     className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+//                     onClick={() => setShowPassword(!showPassword)}
+//                   >
+//                     {showPassword ? (
+//                       <EyeOff className="h-4 w-4 text-muted-foreground" />
+//                     ) : (
+//                       <Eye className="h-4 w-4 text-muted-foreground" />
+//                     )}
+//                   </Button>
+//                 </div>
+//               </div>
+
+//               <Button
+//                 type="submit"
+//                 className="w-full bg-accent hover:bg-accent/90 text-accent-foreground"
+//                 disabled={loading}
+//               >
+//                 {loading ? (
+//                   <div className="flex items-center">
+//                     <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-accent-foreground mr-2"></div>
+//                     Signing In...
+//                   </div>
+//                 ) : (
+//                   "Sign In"
+//                 )}
+//               </Button>
+//             </form>
+
+//             <div className="mt-6 text-center">
+//               <p className="text-sm text-muted-foreground">
+//                 Don't have an account?{" "}
+//                 <Link href="/register" className="text-accent hover:text-accent/80 font-medium">
+//                   Sign up
+//                 </Link>
+//               </p>
+//             </div>
+//           </CardContent>
+//         </Card>
+
+//         {/* Security Notice */}
+//         <div className="mt-6 text-center">
+//           <p className="text-xs text-muted-foreground">🔒 Your data is protected with military-grade encryption</p>
+//         </div>
+//       </div>
+//     </div>
+//   )
+// }
 "use client"
 
 import type React from "react"
@@ -10,14 +163,15 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Shield, Eye, EyeOff } from "lucide-react"
+import { Shield, Eye, EyeOff, Lock, Mail, ArrowLeft } from "lucide-react"
 import { login, getProfile } from "@/lib/auth"
+import { ro } from "date-fns/locale"
 
 export default function LoginPage() {
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [showPassword, setShowPassword] = useState(false)
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(false) 
   const [error, setError] = useState("")
   const router = useRouter()
 
@@ -35,62 +189,81 @@ export default function LoginPage() {
     e.preventDefault()
     setLoading(true)
     setError("")
-
+    console.log("Attempting login with", email, password);
     const result = await login(email, password)
 
-    if (result.success) {
+    if (!result.success) {
       router.push("/")
     } else {
+            // router.push("/")
       setError(result.message || "Login failed")
     }
+
+   
 
     setLoading(false)
   }
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 flex items-center justify-center p-4">
       <div className="w-full max-w-md">
+        {/* Back to Home Link */}
+        <Link href="/" className="inline-flex items-center gap-2 text-gray-600 hover:text-blue-600 mb-6 transition-colors duration-200 group">
+          <ArrowLeft className="h-4 w-4 group-hover:-translate-x-1 transition-transform duration-200" />
+          <span className="font-medium">Back to Home</span>
+        </Link>
+
         {/* Logo */}
         <div className="flex items-center justify-center mb-8">
-          <Shield className="h-12 w-12 text-accent" />
-          <span className="ml-3 text-2xl font-bold text-foreground">SecureDrive</span>
+          <div className="p-3 bg-gradient-to-br from-blue-600 to-purple-600 rounded-2xl shadow-lg">
+            <Shield className="h-10 w-10 text-white" />
+          </div>
+          <span className="ml-3 text-3xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+            SecureWipe
+          </span>
         </div>
 
-        <Card className="bg-card border-border">
-          <CardHeader className="space-y-1">
-            <CardTitle className="text-2xl font-bold text-center text-foreground">Welcome Back</CardTitle>
-            <CardDescription className="text-center text-muted-foreground">
+        <Card className="bg-white border-2 border-gray-200 shadow-xl">
+          <CardHeader className="space-y-2 pb-6">
+            <CardTitle className="text-3xl font-bold text-center text-gray-900">
+              Welcome Back
+            </CardTitle>
+            <CardDescription className="text-center text-gray-600 text-base">
               Sign in to your secure drive management account
             </CardDescription>
           </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-4">
+          <CardContent className="pb-8">
+            <form onSubmit={handleSubmit} className="space-y-5">
               {error && (
-                <Alert className="border-destructive bg-destructive/10">
-                  <AlertDescription className="text-destructive">{error}</AlertDescription>
+                <Alert className="border-2 border-red-300 bg-red-50">
+                  <AlertDescription className="text-red-700 font-medium">{error}</AlertDescription>
                 </Alert>
               )}
 
               <div className="space-y-2">
-                <Label htmlFor="email" className="text-foreground">
-                  Email
+                <Label htmlFor="email" className="text-gray-700 font-semibold text-sm">
+                  Email Address
                 </Label>
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="Enter your email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                  className="bg-input border-border text-foreground placeholder:text-muted-foreground focus:ring-accent focus:border-accent"
-                />
+                <div className="relative">
+                  <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                  <Input
+                    id="email"
+                    type="email"
+                    placeholder="you@example.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                    className="bg-gray-50 border-2 border-gray-300 text-gray-900 placeholder:text-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 pl-10 h-12 rounded-lg transition-all duration-200"
+                  />
+                </div>
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="password" className="text-foreground">
+                <Label htmlFor="password" className="text-gray-700 font-semibold text-sm">
                   Password
                 </Label>
                 <div className="relative">
+                  <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
                   <Input
                     id="password"
                     type={showPassword ? "text" : "password"}
@@ -98,19 +271,19 @@ export default function LoginPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
-                    className="bg-input border-border text-foreground placeholder:text-muted-foreground focus:ring-accent focus:border-accent pr-10"
+                    className="bg-gray-50 border-2 border-gray-300 text-gray-900 placeholder:text-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 pl-10 pr-12 h-12 rounded-lg transition-all duration-200"
                   />
                   <Button
                     type="button"
                     variant="ghost"
                     size="sm"
-                    className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                    className="absolute right-2 top-1/2 transform -translate-y-1/2 h-8 px-2 hover:bg-gray-200 rounded-md transition-colors duration-200"
                     onClick={() => setShowPassword(!showPassword)}
                   >
                     {showPassword ? (
-                      <EyeOff className="h-4 w-4 text-muted-foreground" />
+                      <EyeOff className="h-5 w-5 text-gray-500" />
                     ) : (
-                      <Eye className="h-4 w-4 text-muted-foreground" />
+                      <Eye className="h-5 w-5 text-gray-500" />
                     )}
                   </Button>
                 </div>
@@ -118,12 +291,12 @@ export default function LoginPage() {
 
               <Button
                 type="submit"
-                className="w-full bg-accent hover:bg-accent/90 text-accent-foreground"
+                className="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white h-12 text-base font-semibold rounded-lg shadow-md hover:shadow-lg transition-all duration-200 transform hover:scale-[1.02]"
                 disabled={loading}
               >
                 {loading ? (
-                  <div className="flex items-center">
-                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-accent-foreground mr-2"></div>
+                  <div className="flex items-center justify-center">
+                    <div className="animate-spin rounded-full h-5 w-5 border-3 border-white border-t-transparent mr-3"></div>
                     Signing In...
                   </div>
                 ) : (
@@ -133,10 +306,13 @@ export default function LoginPage() {
             </form>
 
             <div className="mt-6 text-center">
-              <p className="text-sm text-muted-foreground">
+              <p className="text-sm text-gray-600">
                 Don't have an account?{" "}
-                <Link href="/register" className="text-accent hover:text-accent/80 font-medium">
-                  Sign up
+                <Link 
+                  href="/register" 
+                  className="text-blue-600 hover:text-blue-700 font-semibold hover:underline transition-colors duration-200"
+                >
+                  Create one now
                 </Link>
               </p>
             </div>
@@ -144,8 +320,25 @@ export default function LoginPage() {
         </Card>
 
         {/* Security Notice */}
-        <div className="mt-6 text-center">
-          <p className="text-xs text-muted-foreground">🔒 Your data is protected with military-grade encryption</p>
+        <div className="mt-6 bg-white border-2 border-gray-200 rounded-xl p-4 shadow-sm">
+          <div className="flex items-center justify-center gap-2 text-gray-700">
+            <Lock className="h-5 w-5 text-green-600" />
+            <p className="text-sm font-medium">
+              Your data is protected with military-grade encryption
+            </p>
+          </div>
+        </div>
+
+        {/* Additional Trust Signals */}
+        <div className="mt-4 flex items-center justify-center gap-6 text-xs text-gray-500">
+          <span className="flex items-center gap-1">
+            <div className="h-2 w-2 bg-green-500 rounded-full"></div>
+            Secure Connection
+          </span>
+          <span className="flex items-center gap-1">
+            <div className="h-2 w-2 bg-blue-500 rounded-full"></div>
+            Data Encrypted
+          </span>
         </div>
       </div>
     </div>
